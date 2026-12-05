@@ -21,7 +21,10 @@ def detect_available() -> dict[str, bool]:
         "auth": _available("nodus_auth"),
         "observability": _available("nodus_observability"),
         "agent": _available("nodus_agent"),
-        "workflow": _available("nodus_workflow"),
+        # nodus-flow's module, or the deprecated `nodus-workflow` alias's.
+        # The `workflow` extra installs nodus-flow, which ships no
+        # `nodus_workflow`, so checking only the alias reported False.
+        "workflow": _available("nodus_flow") or _available("nodus_workflow"),
         "llm": _available("nodus_llm"),
         "http": _available("nodus_http"),
         "queue": _available("nodus_queue"),

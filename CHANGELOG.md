@@ -38,6 +38,10 @@ a minor.
 
 - **The `workflow` extra installs `nodus-flow`**, not `nodus-workflow`, its
   deprecated alias, which only depended on it.
+  `detect_available()["workflow"]` now looks for nodus-flow's module
+  (`nodus_flow`) as well as the alias's (`nodus_workflow`); it checked only the
+  alias, so with the extra changed it would have reported workflow missing on
+  a `nodus-sdk[workflow]` install.
 
 ### Tests
 

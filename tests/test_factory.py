@@ -177,6 +177,25 @@ def test_detect_available_values_are_bools():
         assert isinstance(v, bool)
 
 
+@pytest.mark.parametrize("installed", ["nodus_flow", "nodus_workflow"])
+def test_detect_available_finds_workflow_by_either_module(installed):
+    """The `workflow` extra installs nodus-flow, whose module is `nodus_flow`.
+
+    The check looked only for `nodus_workflow`, the deprecated alias's module,
+    so once the extra stopped installing the alias, a `nodus-sdk[workflow]`
+    install reported workflow unavailable. Either module counts.
+    """
+    real = importlib.util.find_spec
+
+    def only(name, *args, **kwargs):
+        if name in ("nodus_flow", "nodus_workflow"):
+            return real("json") if name == installed else None
+        return real(name, *args, **kwargs)
+
+    with patch("nodus_sdk.factory.importlib.util.find_spec", side_effect=only):
+        assert detect_available()["workflow"] is True
+
+
 def test_nodus_retry_is_a_required_dependency():
     """Named for what it asserts.
 
