@@ -7,11 +7,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.3.0] — 2026-12-05
+
 **One call changes behaviour**: `attach_observability(prometheus=True)` or
 `(otel=True)` without the extra that flag needs now raises `ImportError`, where
 it returned and reported `"observability"` attached. Nothing can have depended
-on the old result, but a call that returned now raises, so the next release is
-a minor.
+on the old result, but a call that returned now raises, which is why this is a
+minor.
 
 ### Fixed
 
