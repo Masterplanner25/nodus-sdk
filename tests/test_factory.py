@@ -196,6 +196,45 @@ def test_detect_available_finds_workflow_by_either_module(installed):
         assert detect_available()["workflow"] is True
 
 
+def test_every_required_dependency_is_imported():
+    """A required dependency the package never imports is a cost on every install.
+
+    `nodus-schema` and `nodus-protocol` were required from 0.1.0 to 0.3.0 and
+    nothing imported either. This reads `[project].dependencies` and the
+    package's own imports, so one cannot be added back unused.
+    """
+    import ast
+    import re
+
+    # Not tomllib: it is 3.11+, and this package supports 3.10.
+    root = pathlib.Path(__file__).resolve().parent.parent
+    text = (root / "pyproject.toml").read_text(encoding="utf-8")
+    block = re.search(r"^dependencies = \[(.*?)^\]", text, re.MULTILINE | re.DOTALL)
+    assert block, "pyproject.toml has no top-level dependencies list"
+    deps = re.findall(r'"([^"]+)"', block.group(1))
+    module_of = {"nodus-lang": "nodus"}
+    wanted = {
+        module_of.get(d, d.replace("-", "_"))
+        for d in (re.match(r"[A-Za-z0-9_.-]+", spec).group(0) for spec in deps)
+    }
+    assert "nodus" in wanted and "nodus_retry" in wanted, wanted  # control
+
+    import nodus_sdk
+
+    # The package as imported, so this also works against an installed wheel.
+    sources = list(pathlib.Path(nodus_sdk.__file__).parent.rglob("*.py"))
+    assert len(sources) > 5, sources  # control: an empty scan finds nothing unused
+    imported: set[str] = set()
+    for path in sources:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                imported.update(a.name.split(".")[0] for a in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                imported.add(node.module.split(".")[0])
+    unused = sorted(wanted - imported)
+    assert not unused, f"required but never imported: {unused}"
+
+
 def test_nodus_retry_is_a_required_dependency():
     """Named for what it asserts.
 

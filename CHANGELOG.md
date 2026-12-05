@@ -7,6 +7,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **`nodus-schema` and `nodus-protocol` are no longer dependencies.** Both were
+  required since 0.1.0 and nothing in the package imports either, so every
+  install pulled two packages for nothing. Code that imported them without
+  declaring them itself relied on this; add them to your own dependencies.
+
 ---
 
 ## [0.3.0] — 2026-12-05
