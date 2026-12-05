@@ -30,7 +30,8 @@ dependencies = [
 
 [project.optional-dependencies]
 agent        = ["nodus-agent>=0.1.0", "nodus-state>=0.1.0", "nodus-circuit-breaker>=0.1.0"]
-workflow     = ["nodus-workflow>=0.1.0", "nodus-state>=0.1.0", "nodus-events>=0.1.0"]
+# nodus-flow, not its deprecated alias nodus-workflow (which only depends on it).
+workflow     = ["nodus-flow>=0.2.0", "nodus-state>=0.1.0", "nodus-events>=0.1.0"]
 memory       = ["nodus-memory>=0.1.0"]
 memory-ai    = ["nodus-memory[openai]>=0.1.0"]
 # >=0.2.0: 0.1.x signs and verifies through python-jose, which carries
@@ -45,9 +46,13 @@ scheduler    = ["apscheduler>=3.10"]
 fastapi      = ["fastapi>=0.100", "httpx>=0.27"]
 webhooks     = ["httpx>=0.27"]
 observability = ["nodus-observability>=0.1.0", "nodus-observability-framework>=0.1.0"]
+# What attach_observability(prometheus=True) / (otel=True) need (#10). [observability]
+# alone gives logging only; neither flag works without its extra, and each says so.
+metrics      = ["nodus-sdk[observability]", "nodus-observability[metrics]>=0.1.0"]
+otel         = ["nodus-sdk[observability]", "nodus-observability[otel]>=0.1.0"]
 extensions   = ["nodus-extension>=0.1.0"]
 full = [
-    "nodus-sdk[agent,workflow,memory,auth,llm,http,redis,sql,vector,scheduler,fastapi,webhooks,observability,extensions]"
+    "nodus-sdk[agent,workflow,memory,auth,llm,http,redis,sql,vector,scheduler,fastapi,webhooks,observability,metrics,otel,extensions]"
 ]
 dev = [
     "pytest>=7",

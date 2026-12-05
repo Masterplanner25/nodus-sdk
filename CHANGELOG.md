@@ -7,6 +7,44 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**One call changes behaviour**: `attach_observability(prometheus=True)` or
+`(otel=True)` without the extra that flag needs now raises `ImportError`, where
+it returned and reported `"observability"` attached. Nothing can have depended
+on the old result, but a call that returned now raises, so the next release is
+a minor.
+
+### Fixed
+
+- **`attach_observability()` reported attached when it did nothing** (#10).
+  `init_observability` wrapped each nodus-observability call in
+  `except (ImportError, TypeError): pass`, the shape #8 and #9 removed from
+  three other bridges. `prometheus=True` created a `CollectorRegistry` and
+  discarded it, so it never had an effect; on a default install
+  (`[observability]` has no prometheus-client) it raised `ImportError`, which
+  was swallowed. `otel=True` without OpenTelemetry was an INFO log line. In
+  every case the runtime recorded the bridge as attached. Now the registry is
+  `rt.metrics_registry`, a flag whose extra is missing raises before anything
+  is configured, a name the companion no longer exports raises through
+  `_require` as a version mismatch, and the bridge is recorded only after the
+  call succeeds. The old tests asserted only that nothing raised; the new ones
+  register a counter on the registry and read it back.
+
+### Added
+
+- **`[metrics]` and `[otel]` extras**, for `prometheus=True` and `otel=True`;
+  `[full]` includes both.
+
+### Changed
+
+- **The `workflow` extra installs `nodus-flow`**, not `nodus-workflow`, its
+  deprecated alias, which only depended on it.
+
+### Tests
+
+- The `_require` sweep (`test_optional_imports_resolve`) reads every module in
+  the package, not only `runtime.py`, so the bridges' own `_require` calls
+  (`http`, `observability`) are checked against the installed companions.
+
 ---
 
 ## [0.2.0] — 2026-10-09
