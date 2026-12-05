@@ -39,8 +39,10 @@ class HttpBridge:
         nodus-sdk[http]` followed by `HttpBridge().client()` raised
         `ImportError` naming a package that *was* installed. `NodusHttpClient`
         belongs to the incubator **scaffold** under `packages/nodus-http/`,
-        which a development checkout resolves `nodus_http` to, so the suite
+        which a development checkout resolved `nodus_http` to, so the suite
         passed here and the bridge had never run against the real package.
+        (The scaffold's module is `nodus_http_spec` since nodus-lang #1154, so
+        it can no longer shadow the published one.)
 
         The two are not interchangeable -- the scaffold's constructor takes
         transports and its one method is `request()`, where the published

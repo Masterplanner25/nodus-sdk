@@ -84,6 +84,7 @@ class NodusSDKRuntime(NodusRuntime):
         self._attached: set[str] = set()
         self._event_bus: Any = None
         self._auth_key_ring: Any = None
+        self._metrics_registry: Any = None
 
     # ------------------------------------------------------------------
     # Memory bridge (nodus-memory)
@@ -259,18 +260,35 @@ class NodusSDKRuntime(NodusRuntime):
         otel: bool = False,
         prometheus: bool = False,
     ) -> "NodusSDKRuntime":
+        """Bootstrap nodus-observability for this runtime (#10).
+
+        ``prometheus=True`` keeps the registry it creates as
+        ``rt.metrics_registry``; it used to be created and discarded. A flag
+        whose extra is not installed raises ``ImportError`` naming it
+        (``nodus-sdk[metrics]``, ``nodus-sdk[otel]``), and the bridge is
+        recorded as attached only after the call succeeds. With
+        nodus-observability absent nothing is attached and ``"observability"``
+        is not recorded, as for every other optional bridge.
+        """
         if "observability" in self._attached:
             return self
         if not _available("nodus_observability"):
             return self
         from nodus_sdk.bridges.observability import init_observability
-        init_observability(
+        registry = init_observability(
             service_name or "nodus",
             otel=otel,
             prometheus=prometheus,
         )
+        if registry is not None:
+            self._metrics_registry = registry
         self._attached.add("observability")
         return self
+
+    @property
+    def metrics_registry(self) -> Any:
+        """The Prometheus registry from ``attach_observability(prometheus=True)``, or ``None``."""
+        return self._metrics_registry
 
     # ------------------------------------------------------------------
     # New Python bridge attach methods

@@ -39,7 +39,11 @@ CONFIGURED_SECRET = "a-configured-signing-secret-at-least-32-bytes"
 # --------------------------------------------------------------------------- #
 
 def _required_imports() -> list[tuple[str, tuple[str, ...]]]:
-    """Every `_require("module", "name", ...)` call in runtime.py, from its AST.
+    """Every `_require("module", "name", ...)` call in the package, from its AST.
+
+    Every module, not only runtime.py: the bridges call `_require` too
+    (`bridges/http.py`, and `bridges/observability.py` since #10), and a scan
+    of one file would have left them unchecked.
 
     Read out of the source rather than restated in a table here. The first
     version of this test *was* a table, and the neuter that put the original
@@ -50,9 +54,14 @@ def _required_imports() -> list[tuple[str, tuple[str, ...]]]:
     Reading the AST also means a `_require` call added later is checked without
     anybody remembering to extend a list.
     """
-    source = pathlib.Path(nodus_sdk.runtime.__file__).read_text(encoding="utf-8")
+    package_dir = pathlib.Path(nodus_sdk.runtime.__file__).parent
     found: list[tuple[str, tuple[str, ...]]] = []
-    for node in ast.walk(ast.parse(source)):
+    nodes = [
+        node
+        for path in sorted(package_dir.rglob("*.py"))
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+    ]
+    for node in nodes:
         if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
@@ -78,13 +87,16 @@ def test_the_ast_scan_finds_the_require_calls():
     assert len(found) >= 4, f"the AST scan found only {found}; it has stopped working"
     assert any("nodus_auth" in m for m, _ in found)
     assert any("nodus_events" in m for m, _ in found)
+    # the bridge modules, which a runtime.py-only scan missed
+    assert any("nodus_http" in m for m, _ in found)
+    assert any("nodus_observability" in m for m, _ in found)
 
 
 # closes: #9
 @pytest.mark.parametrize("module,names", _required_imports(),
                          ids=[m for m, _ in _required_imports()])
 def test_optional_imports_resolve(module, names):
-    """Every name runtime.py imports from an optional package is really there.
+    """Every name the SDK imports from an optional package is really there.
 
     Against the unfixed tree this fails twice: `nodus_events.bus` has no
     `get_event_bus`, and `nodus_auth.tokens` is not a module at all. Skips
@@ -98,7 +110,7 @@ def test_optional_imports_resolve(module, names):
     mod = importlib.import_module(module)
     for name in names:
         assert hasattr(mod, name), (
-            f"runtime.py does `_require({module!r}, {name!r})`, and {module} "
+            f"the SDK does `_require({module!r}, {name!r})`, and {module} "
             f"does not export {name}"
         )
 

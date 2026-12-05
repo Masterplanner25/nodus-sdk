@@ -31,6 +31,7 @@ from nodus_sdk import create_runtime
 
 rt = create_runtime(memory=True, trace_id="req-001", timeout_ms=None)
 result = rt.run_source('print("hello from sdk")')
+print(result["stdout"], end="")   # hello from sdk
 ```
 
 ---
@@ -113,12 +114,18 @@ All `attach_*` methods are idempotent and return `self`.
 | `bridges/redis.py` | `[redis]` | `RedisBridge(url)` → queue_backend, event_bus |
 | `bridges/http.py` | `[http]` | `HttpBridge()` → `nodus_http.HttpClient` |
 | `bridges/llm.py` | `[llm]` | `LLMBridge(credentials)` → FailoverClient |
-| `bridges/observability.py` | `[observability]` | `init_observability(name, otel=, prometheus=)` |
+| `bridges/observability.py` | `[observability]`; `[metrics]` for `prometheus=True`, `[otel]` for `otel=True` | `rt.attach_observability(name, otel=, prometheus=)` → `rt.metrics_registry` |
 | `bridges/sql.py` | `[sql]` | `SqlBridge(url)` → sql_query/sql_execute host fns |
 | `bridges/vector.py` | `[vector]` | `VectorBridge(url, table, dimensions)` → vector_search/upsert/delete |
 | `bridges/scheduler.py` | `[scheduler]` | `SchedulerBridge().register_job(name, fn)` → `.nd` schedules it: `scheduler_add_interval(id, secs, name)` / `scheduler_add_cron(id, expr, name)` / cancel |
 | `bridges/webhook.py` | `[webhooks]` | `WebhookBridge(secret=)` → webhook_send |
 | `bridges/api.py` | `[fastapi]` | `create_nodus_router(rt)` + `NodusTraceMiddleware` |
+
+**Observability:** `[observability]` alone configures logging. `prometheus=True`
+needs `[metrics]` and keeps its `CollectorRegistry` as `rt.metrics_registry`, for
+your metrics to register on; `otel=True` needs `[otel]`. A flag whose extra is
+missing raises `ImportError` naming it, and nothing is configured or recorded as
+attached.
 
 **Bridge return type note:** Bridge host functions return Python maps (dicts),
 not Records. Use index access in `.nd` code: `r["status"]`, not `r.status`.
