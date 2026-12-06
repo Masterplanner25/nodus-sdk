@@ -79,5 +79,7 @@ jobs:
           rt = nodus_sdk.create_runtime()
           out = rt.run_source('print(1 + 2)')
           assert out['ok'] and out['stdout'].strip() == '3.0', out
+          import importlib.resources
+          assert importlib.resources.files('nodus_sdk').joinpath('py.typed').is_file(), 'py.typed missing from wheel'
           print('ok', nodus_sdk.__version__, nodus_sdk.__file__)
           "

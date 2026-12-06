@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=80", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,17 +7,22 @@ name = "nodus-sdk"
 version = "0.4.0"
 description = "Unified platform SDK for Nodus — factory, bridges, and integration layer"
 authors = [{ name = "Shawn Knight" }]
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
+keywords = ["nodus", "sdk", "embedding", "agents", "workflow", "bridges"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
 ]
 
 dependencies = [
@@ -64,10 +69,15 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/Masterplanner25/nodus-sdk"
 Repository = "https://github.com/Masterplanner25/nodus-sdk"
+Changelog = "https://github.com/Masterplanner25/nodus-sdk/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Masterplanner25/nodus-sdk/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["nodus_sdk*"]
+
+[tool.setuptools.package-data]
+nodus_sdk = ["py.typed"]
 
 # Stated, not inherited: ruff 0.17 widened its default rule set (import order,
 # pyupgrade, blind except, ...), so "ruff is clean" depended on which ruff was
