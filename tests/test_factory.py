@@ -206,7 +206,7 @@ def test_every_required_dependency_is_imported():
     import ast
     import re
 
-    # Not tomllib: it is 3.11+, and this package supports 3.10.
+    # A regex rather than tomllib, which would now do (the floor is 3.11, #21).
     root = pathlib.Path(__file__).resolve().parent.parent
     text = (root / "pyproject.toml").read_text(encoding="utf-8")
     block = re.search(r"^dependencies = \[(.*?)^\]", text, re.MULTILINE | re.DOTALL)
