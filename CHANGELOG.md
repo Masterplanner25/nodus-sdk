@@ -311,4 +311,9 @@ Initial release.
 
 - **99 tests** across 10 test files.
 
-[0.1.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.1.0
+[0.3.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.3.0
+[0.2.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.2.0
+[0.1.3]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.1.3
+[0.1.2]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.1.2
+[0.1.1]: https://pypi.org/project/nodus-sdk/0.1.1/
+[0.1.0]: https://pypi.org/project/nodus-sdk/0.1.0/

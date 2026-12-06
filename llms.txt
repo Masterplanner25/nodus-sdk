@@ -1,16 +1,18 @@
 # nodus-sdk
 
-> Unified SDK for the Nodus ecosystem — single install, all bridges wired automatically.
+> Unified SDK for the Nodus ecosystem — one install, companion packages wired into a NodusRuntime through attach_* bridges.
 > Part of the [Masterplan Infinite Weave](https://www.the-master-plan.com/) ecosystem.
 > Created by Shawn Knight.
 
-nodus-sdk auto-wires the 27-package Nodus ecosystem. Instead of manually installing and
-configuring nodus-lang + nodus-http + nodus-observability + nodus-sql + ..., a single
-`pip install nodus-sdk[agent,sql,fastapi]` installs and wires everything.
+nodus-sdk wires Nodus companion packages into a runtime. `create_runtime()` attaches
+memory, events, extensions, auth and observability from keyword flags; the SQL,
+vector, scheduler and webhook bridges are attached with `rt.attach_*()`, and the
+HTTP, LLM and Redis bridges and the FastAPI router are used directly. Optional
+packages come in through extras (`pip install "nodus-sdk[full]"` for all of them).
 
 ## Status
 
-v0.3.0 — published on PyPI.
+v0.3.0 — published on PyPI (https://pypi.org/project/nodus-sdk/).
 
 No test count here on purpose: it was `99 tests passing` through three
 releases that each added tests. The suite is the count.
@@ -18,30 +20,33 @@ releases that each added tests. The suite is the count.
 ## Install
 
 ```
-pip install nodus-sdk                    # core + nodus-lang
-pip install nodus-sdk[agent]             # + agent coordination
-pip install nodus-sdk[sql]               # + SQL persistence
-pip install nodus-sdk[fastapi]           # + FastAPI bridge
-pip install nodus-sdk[agent,sql,fastapi] # everything
+pip install nodus-sdk                          # core: nodus-lang + nodus-retry
+pip install "nodus-sdk[agent]"                 # + agent coordination
+pip install "nodus-sdk[sql]"                   # + SQLAlchemy for the SQL bridge
+pip install "nodus-sdk[fastapi]"               # + FastAPI router
+pip install "nodus-sdk[agent,sql,fastapi]"     # those three
+pip install "nodus-sdk[full]"                  # everything
 ```
 
 ## Usage
 
 ```python
-from nodus_sdk import create_runtime
+from nodus_sdk import NodusSDKRuntime, create_runtime
+from nodus_sdk.bridges.sql import SqlBridge
 
-rt = create_runtime(
-    http=True,
-    llm=True,
-    sql="sqlite:///db.sqlite3",
-)
-result = rt.run_source(source)
+rt = create_runtime(memory=True, trace_id="req-001", timeout_ms=None)
+result = rt.run_source('print("hello from sdk")')
+print(result["stdout"], end="")   # hello from sdk
+
+rt = NodusSDKRuntime(timeout_ms=None).attach_sql(SqlBridge("sqlite://"))
+result = rt.run_source('print(sql_query("select 1 as x", {}))')
+print(result["stdout"], end="")   # [{"x": 1}]
 ```
 
 ## Key Exports
 
-- `NodusSDKRuntime` — extended NodusRuntime with all bridges auto-wired
-- `create_runtime(**kwargs)` — factory that selects and wires bridges based on kwargs
+- `NodusSDKRuntime` — `NodusRuntime` subclass with fluent `attach_*` bridge methods
+- `create_runtime(**kwargs)` — keyword-only factory: `memory`, `events`, `extensions`, `auth`, `observability`, plus the runtime's limits and confinement flags
 - `detect_available()` — returns which optional packages are installed
 - 9 bridges: redis, http, llm, observability, sql, vector, scheduler, webhook, api
 
