@@ -32,7 +32,7 @@ jobs:
       # run against what users install rather than skipping. nodus-lang comes
       # from PyPI as a declared dependency.
       - name: Install
-        run: python -m pip install -e ".[full,dev]" ruff
+        run: python -m pip install -e ".[full,dev]" ruff==0.17.6
 
       - name: Ruff
         run: python -m ruff check .
