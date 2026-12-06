@@ -7,6 +7,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.4.1] — 2026-12-06
+
+A patch: two fixes, `py.typed`, and packaging metadata. Nothing that worked stops
+working; the `requires-python` change only removes a claim no install could meet.
+
 ### Added
 
 - **`py.typed`**: the package's annotations are visible to type checkers. The
@@ -344,6 +351,7 @@ Initial release.
 
 - **99 tests** across 10 test files.
 
+[0.4.1]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.2.0

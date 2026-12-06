@@ -17,7 +17,7 @@ from nodus.runtime.embedding import NodusRuntime
 # ---------------------------------------------------------------------------
 
 def test_version_string():
-    assert __version__ == "0.4.0"
+    assert __version__ == "0.4.1"
 
 
 def test_pyproject_and_version_module_agree():
