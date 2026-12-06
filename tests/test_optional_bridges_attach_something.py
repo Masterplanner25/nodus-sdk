@@ -168,6 +168,39 @@ def test_attach_auth_refuses_the_published_dev_secret(monkeypatch):
 
 
 @requires_auth
+def test_the_refusal_names_a_secret_maker_that_works_as_given(monkeypatch):
+    """#17: the hint said `nodus_auth.generate_key()` produces a secret; it
+    returns a `(raw_key, key_hash)` tuple, so following it raised `TypeError`.
+    Follow the hint literally: run the command it names and use what it prints."""
+    import re
+    import subprocess
+    import sys
+
+    from nodus_auth import AuthSettings
+
+    monkeypatch.setenv("SECRET_KEY", AuthSettings.model_fields["SECRET_KEY"].default)
+    rt = NodusSDKRuntime()
+    with pytest.raises(RuntimeError) as refused:
+        rt.attach_auth()
+    message = str(refused.value)
+    assert "generate_key" not in message
+
+    command = re.search(r'python -c "([^"]+)"', message)
+    assert command, f"the refusal names no command to run: {message}"
+    secret = subprocess.run(
+        [sys.executable, "-c", command.group(1)],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    assert len(secret.encode()) >= 32, secret
+
+    monkeypatch.setenv("SECRET_KEY", secret)
+    rt = NodusSDKRuntime()
+    rt.attach_auth()
+    assert "auth" in rt.attached_bridges()
+    assert rt.auth_key_ring is not None
+
+
+@requires_auth
 def test_attach_auth_refuses_an_unset_secret(monkeypatch):
     monkeypatch.delenv("SECRET_KEY", raising=False)
     with pytest.raises(RuntimeError, match="SECRET_KEY"):
