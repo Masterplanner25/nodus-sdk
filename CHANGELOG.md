@@ -7,6 +7,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`py.typed`**: the package's annotations are visible to type checkers. The
+  wheel ships the marker, and CI checks that it does.
+
+### Changed
+
+- Packaging metadata: an SPDX `license = "MIT"` expression in place of the
+  license classifier, keywords, and Changelog and Issues links on PyPI.
+
 ### Fixed
 
 - **`requires-python` is `>=3.11`; it said `>=3.10`, where nodus-sdk never

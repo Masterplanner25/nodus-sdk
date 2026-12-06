@@ -2,9 +2,16 @@
 
 ## Supported versions
 
+Fixes go into a new release of the latest minor version. They are not backported.
+
 | Version | Supported |
 |---|---|
-| 0.1.x | Yes |
+| 0.4.x | Yes |
+| 0.3.x and earlier | No: upgrade to 0.4.x |
+
+Use the `[auth]` extra with nodus-auth 0.2.0 or later (the extra requires it): 0.1.x
+signs and verifies tokens through python-jose, which has an unfixed critical
+vulnerability.
 
 ## Reporting a vulnerability
 
