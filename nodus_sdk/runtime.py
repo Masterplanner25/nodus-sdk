@@ -237,7 +237,8 @@ class NodusSDKRuntime(NodusRuntime):
                     "default SECRET_KEY: it is a published constant, so every "
                     "token signed with it is forgeable. Set the SECRET_KEY "
                     "environment variable to a random secret of at least 32 "
-                    "bytes (nodus_auth.generate_key() produces one), or pass "
+                    "bytes (python -c \"import secrets; "
+                    "print(secrets.token_urlsafe(32))\" prints one), or pass "
                     "your own ring: attach_auth(KeyRing(active=...))."
                 )
             key_ring = KeyRing(active=secret)

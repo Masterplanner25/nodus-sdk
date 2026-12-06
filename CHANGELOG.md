@@ -7,6 +7,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`attach_auth()`'s refusal named a way to make a `SECRET_KEY` that does not
+  work** (#17). With `SECRET_KEY` unset, the error said
+  `nodus_auth.generate_key()` produces one; it returns a `(raw_key, key_hash)`
+  tuple (an API-key generator), so `os.environ["SECRET_KEY"] =
+  nodus_auth.generate_key()` raised `TypeError`. It now names
+  `python -c "import secrets; print(secrets.token_urlsafe(32))"`, as the README
+  already did. The message still names `SECRET_KEY` and `KeyRing`.
+
 ---
 
 ## [0.4.0] — 2026-12-06
