@@ -64,7 +64,7 @@ there, against the published companions.
 `tests/test_factory.py::test_version_string`. Bump all three together; the test goes red
 if one is missed.
 
-**SemVer:** a call that used to return and now raises is a minor (0.2.0 and the pending
+**SemVer:** a call that used to return and now raises is a minor (0.2.0 and
 0.3.0 both followed this), even when the old behaviour was a bug.
 
 ## Release

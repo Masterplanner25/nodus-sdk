@@ -45,7 +45,7 @@ rt = create_runtime(
     memory=True,          # the runtime's own std:memory store; or pass a MemoryStore
     events=True,          # True = auto-configure; or pass EventBusConfig
     extensions=True,      # attach ExtensionRegistry
-    auth=True,            # KeyRing from $SECRET_KEY; or pass your own ring
+    auth=True,            # KeyRing from $SECRET_KEY (raises if unset, see below); or pass your own ring
     observability=True,   # or pass service name string
     trace_id="tid-001",   # injected into every emitted event
     timeout_ms=None,      # None = unlimited (required for long-lived services)
@@ -70,7 +70,9 @@ config) or a config/store object.
 
 `auth=True` builds a `nodus_auth.KeyRing` from `AuthSettings().SECRET_KEY`, so
 set that environment variable to a random secret of at least 32 bytes
-(`nodus_auth.generate_key()` makes one). It **raises** rather than falling back,
+(`python -c "import secrets; print(secrets.token_urlsafe(32))"` makes one;
+`nodus_auth.generate_key()` does not: it returns a `(raw_key, key_hash)` API-key
+pair). It **raises** rather than falling back,
 because the two obvious fallbacks are both worse than an error:
 
 - a *random* secret per runtime would stop tokens verifying across a restart,
