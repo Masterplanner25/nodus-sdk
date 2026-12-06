@@ -7,6 +7,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] — 2026-12-06
+
+**Two dependencies are gone**: code that imported `nodus_schema` or
+`nodus_protocol` and relied on nodus-sdk to install them stops importing, which
+is why this is a minor.
+
 ### Changed
 
 - **`nodus-schema` and `nodus-protocol` are no longer dependencies.** Both were
@@ -311,6 +319,7 @@ Initial release.
 
 - **99 tests** across 10 test files.
 
+[0.4.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.2.0
 [0.1.3]: https://github.com/Masterplanner25/nodus-sdk/releases/tag/v0.1.3
