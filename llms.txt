@@ -12,7 +12,7 @@ packages come in through extras (`pip install "nodus-sdk[full]"` for all of them
 
 ## Status
 
-v0.3.0 — published on PyPI (https://pypi.org/project/nodus-sdk/).
+v0.4.0 — published on PyPI (https://pypi.org/project/nodus-sdk/).
 
 No test count here on purpose: it was `99 tests passing` through three
 releases that each added tests. The suite is the count.

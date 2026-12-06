@@ -6,7 +6,7 @@ Single-package installation story for the Nodus ecosystem. Auto-wires
 available packages via `create_runtime(**kwargs)`, provides 9 bridge modules
 for external integrations, and exposes a FastAPI control-plane router.
 
-> **Status:** v0.3.0 — published on [PyPI](https://pypi.org/project/nodus-sdk/).
+> **Status:** v0.4.0 — published on [PyPI](https://pypi.org/project/nodus-sdk/).
 >
 > `create_runtime(auth=True)` now requires a configured `SECRET_KEY` and
 > raises without one — it used to attach nothing and report success. See
