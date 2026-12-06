@@ -30,10 +30,9 @@ it is the environment to use. Run the whole suite and ruff before pushing, not j
 files you touched.
 
 **CI** (`.github/workflows/ci.yml`, since 2026-12-06) runs one job, `test`, on every push
-and PR. It installs `.[full,dev]` from PyPI on Python 3.10 (the floor), runs ruff, and
+and PR. It installs `.[full,dev]` from PyPI on Python 3.11 (the floor; nodus-retry needs it, #21), runs ruff, and
 runs pytest, failing if any test skips: with every extra installed, a skip means an
-extra no longer installs what its bridge needs. It runs pytest again on 3.11, 3.12 and
-3.13, builds the wheel and sdist, runs `twine check`, and imports the installed wheel,
+extra no longer installs what its bridge needs. It runs pytest again on 3.12 and 3.13, builds the wheel and sdist, runs `twine check`, and imports the installed wheel,
 with no extras, from outside the checkout. `test` is the required status check on
 `main`, and the branch must be up to date with `main`. The protection applies to admins
 too. Renaming the job means changing the protection rule in the same change.

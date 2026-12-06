@@ -9,6 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **`requires-python` is `>=3.11`; it said `>=3.10`, where nodus-sdk never
+  installed** (#21). Its required dependency nodus-retry declares `>=3.11` in every
+  release, so `pip install nodus-sdk` on 3.10 failed for 0.1.0 through 0.4.0. The
+  3.10 classifier is dropped too. Nothing that worked stops working.
+
 - **`attach_auth()`'s refusal named a way to make a `SECRET_KEY` that does not
   work** (#17). With `SECRET_KEY` unset, the error said
   `nodus_auth.generate_key()` produces one; it returns a `(raw_key, key_hash)`
